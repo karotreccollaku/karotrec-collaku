@@ -1,0 +1,1271 @@
+```html
+<!DOCTYPE html>
+<html lang="sq" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Karotrec">
+    <meta name="description" content="Karotrec Collaku - Ndihmë e shpejtë rrugore 24/7. Gjeni vendndodhjen, llogaritni çmimin dhe thirrni karotrecin më të afërt.">
+    <title>Karotrec | Ndihmë Rrugore 24/7</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            amber: '#f59e0b',
+                            yellow: '#fbbf24',
+                            dark: '#0f172a',
+                            card: '#1e293b',
+                            surface: '#334155'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Leaflet CSS & JS (Harta Interaktive) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        /* Custom Leaflet Dark/Emergency Styling */
+        .leaflet-container {
+            background: #1e293b !important;
+            font-family: 'Inter', sans-serif !important;
+            z-index: 10;
+        }
+        .leaflet-control-attribution {
+            background: rgba(15, 23, 42, 0.75) !important;
+            color: #94a3b8 !important;
+            font-size: 9px !important;
+        }
+        .leaflet-control-attribution a {
+            color: #fbbf24 !important;
+        }
+        .custom-pin {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+            border: 3px solid #ffffff;
+            font-weight: 800;
+            color: white;
+        }
+        /* Hide scrollbars cleanly */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .emergency-pulse {
+            animation: pulse-ring 2s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-28">
+
+    <!-- Top Emergency Hazard Strip -->
+    <div class="h-1.5 w-full bg-[repeating-linear-gradient(45deg,#f59e0b,#f59e0b_12px,#0f172a_12px,#0f172a_24px)]"></div>
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+            <!-- Brand Logo & Name -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid fa-truck-pickup text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl font-black tracking-tight text-white leading-none">KAROTREC</h1>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> 24/7
+                        </span>
+                    </div>
+                    <p id="header-subtitle" class="text-xs text-slate-400 font-medium mt-0.5">Karotrec Collaku • Ndihmë Rrugore</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons (Install PWA + Owner Settings) -->
+            <div class="flex items-center gap-2">
+                <button id="btn-install-pwa" onclick="triggerPWAInstall()" class="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/40 px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden sm:inline">Instalo App</span>
+                    <span class="sm:hidden">Instalo</span>
+                </button>
+                <button onclick="openOwnerModal()" title="Paneli i Pronarit (Çmimet & Flota)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-amber-400 transition active:scale-95">
+                    <i class="fa-solid fa-sliders"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 pt-4 space-y-5">
+
+        <!-- PWA Quick Install Banner (Dismissible, helpful for drivers on the road) -->
+        <div id="pwa-banner" class="bg-gradient-to-r from-slate-800 via-slate-800 to-amber-950/40 border border-amber-500/30 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-lg">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-mobile-screen-button text-lg"></i>
+                </div>
+                <div>
+                    <h2 class="text-xs sm:text-sm font-bold text-white">Ruaje "Karotrec" në telefonin tënd!</h2>
+                    <p class="text-[11px] text-slate-300 leading-snug">Instaloje aplikacionin me 1 klikim që ta kesh gati sa herë ngec në rrugë.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="triggerPWAInstall()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl shadow transition active:scale-95">
+                    Instalo
+                </button>
+                <button onclick="document.getElementById('pwa-banner').classList.add('hidden')" class="p-2 text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Direct Phone Contact Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-md">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                    <i class="fa-solid fa-phone-volume"></i>
+                </div>
+                <div>
+                    <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Linja e Urgjencës 24 Orë</span>
+                    <a id="display-phone-link" href="tel:+355690000000" class="text-base sm:text-lg font-black text-white hover:text-amber-400 transition">
+                        +355 69 00 00 000
+                    </a>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="copyPhoneNumber()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5">
+                    <i class="fa-regular fa-copy"></i> Kopjo Nr.
+                </button>
+                <a id="top-call-btn" href="tel:+355690000000" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-phone"></i> Thirr
+                </a>
+            </div>
+        </div>
+
+        <!-- SECTION 1: INTERACTIVE MAP & ROUTE SELECTOR -->
+        <section class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-amber-400"></i>
+                        Vendndodhja & Destinacioni
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Zgjidh ku ke ngecur dhe ku dëshiron ta çosh makinën</p>
+                </div>
+                <button onclick="locateUserGPS()" id="btn-gps" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-3 py-2.5 rounded-xl flex items-center gap-1.5 shadow-lg shadow-amber-500/20 transition active:scale-95">
+                    <i class="fa-solid fa-location-crosshairs"></i>
+                    <span>Gjej GPS-in Tim</span>
+                </button>
+            </div>
+
+            <!-- Route Inputs -->
+            <div class="p-4 space-y-3 bg-slate-900/60">
+                <!-- Pickup Input (Pika A) -->
+                <div class="relative">
+                    <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 focus-within:border-red-500 rounded-2xl p-2.5 transition">
+                        <div class="w-8 h-8 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center font-black text-xs shrink-0 border border-red-500/30">
+                            A
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-red-400">Ku keni ngecur (Nisja)</label>
+                            <input type="text" id="pickup-input" placeholder="Shkruaj qytetin/rrugën ose prek hartën..." 
+                                class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none font-medium truncate"
+                                onkeydown="if(event.key==='Enter') searchAddress('pickup')">
+                        </div>
+                        <button onclick="searchAddress('pickup')" title="Kërko adresën" class="p-2 text-slate-300 hover:text-amber-400">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                        <button onclick="setMapClickMode('pickup')" id="mode-pickup-btn" title="Zgjidh mbi hartë" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 text-red-300 border border-red-500/40 text-[11px] font-bold">
+                            <i class="fa-solid fa-map-pin"></i> Hartë
+                        </button>
+                    </div>
+                    <!-- Search Suggestions Dropdown A -->
+                    <div id="pickup-results" class="hidden absolute left-0 right-0 mt-1 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl z-30 max-h-48 overflow-y-auto divide-y divide-slate-700/60"></div>
+                </div>
+
+                <!-- Dropoff Input (Pika B) -->
+                <div class="relative">
+                    <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 focus-within:border-sky-500 rounded-2xl p-2.5 transition">
+                        <div class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center font-black text-xs shrink-0 border border-sky-500/30">
+                            B
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-400">Ku do ta çoni (Destinacioni)</label>
+                            <input type="text" id="dropoff-input" placeholder="Shkruaj servisin, qytetin ose prek hartën..." 
+                                class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none font-medium truncate"
+                                onkeydown="if(event.key==='Enter') searchAddress('dropoff')">
+                        </div>
+                        <button onclick="searchAddress('dropoff')" title="Kërko destinacionin" class="p-2 text-slate-300 hover:text-amber-400">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                        <button onclick="setMapClickMode('dropoff')" id="mode-dropoff-btn" title="Zgjidh mbi hartë" class="px-2.5 py-1.5 rounded-lg bg-slate-700 text-slate-300 border border-slate-600 text-[11px] font-bold">
+                            <i class="fa-solid fa-map-pin"></i> Hartë
+                        </button>
+                    </div>
+                    <!-- Search Suggestions Dropdown B -->
+                    <div id="dropoff-results" class="hidden absolute left-0 right-0 mt-1 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl z-30 max-h-48 overflow-y-auto divide-y divide-slate-700/60"></div>
+                </div>
+
+                <!-- Quick City Shortcuts (Albania Corridor) -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+                    <span class="text-[11px] text-slate-400 font-semibold shrink-0 mr-1">Destinacione të shpejta:</span>
+                    <button onclick="setQuickDropoff('Prrenjas, Shqipëri', 41.0697, 20.5492)" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700">Prrenjas</button>
+                    <button onclick="setQuickDropoff('Elbasan, Shqipëri', 41.1125, 20.0822)" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700">Elbasan</button>
+                    <button onclick="setQuickDropoff('Librazhd, Shqipëri', 41.1828, 20.3175)" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700">Librazhd</button>
+                    <button onclick="setQuickDropoff('Pogradec, Shqipëri', 40.9015, 20.6556)" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700">Pogradec</button>
+                    <button onclick="setQuickDropoff('Tiranë, Shqipëri', 41.3275, 19.8187)" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700">Tiranë</button>
+                    <button onclick="setQuickDropoff('Korçë, Shqipëri', 40.6186, 20.7808)" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700">Korçë</button>
+                    <button onclick="setQuickDropoff('Durrës, Shqipëri', 41.3246, 19.4565)" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700">Durrës</button>
+                </div>
+            </div>
+
+            <!-- Interactive Map Container -->
+            <div class="relative w-full h-72 sm:h-80 bg-slate-800">
+                <div id="map" class="w-full h-full"></div>
+                
+                <!-- Map Mode Helper Floating Pill -->
+                <div id="map-helper-pill" class="absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-slate-900/90 backdrop-blur-md border border-slate-700 px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-2 pointer-events-none">
+                    <span id="map-mode-dot" class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+                    <span id="map-mode-text" class="text-[11px] font-bold text-white whitespace-nowrap">Prek hartën për Pikën A (Ku ke ngecur)</span>
+                </div>
+
+                <!-- Reset Route Button -->
+                <button onclick="resetLocations()" class="absolute bottom-3 right-3 z-20 bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold shadow-lg flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-left text-amber-400"></i> Pastro
+                </button>
+            </div>
+
+            <!-- PRICE & DISTANCE CALCULATOR CARD (Directly below map as requested) -->
+            <div class="p-4 bg-gradient-to-b from-slate-800/90 to-slate-900 border-t border-slate-700/80">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-calculator"></i> Llogaritja e Transportit
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs text-slate-300 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
+                            <input type="checkbox" id="night-tariff-toggle" onchange="recalculatePrice()" class="accent-amber-500 rounded">
+                            <span>Orar Nate / Festë</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5">
+                    <!-- Distance -->
+                    <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3 text-center">
+                        <span class="text-[11px] text-slate-400 block font-medium">Distanca</span>
+                        <span id="calc-distance" class="text-lg sm:text-xl font-black text-white mt-0.5 block">0.0 km</span>
+                    </div>
+                    <!-- Duration -->
+                    <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3 text-center">
+                        <span class="text-[11px] text-slate-400 block font-medium">Koha e rrugës</span>
+                        <span id="calc-duration" class="text-lg sm:text-xl font-black text-slate-200 mt-0.5 block">-- min</span>
+                    </div>
+                    <!-- Total Price -->
+                    <div class="bg-amber-500/15 border-2 border-amber-500/60 rounded-2xl p-3 text-center shadow-inner">
+                        <span class="text-[11px] text-amber-300 block font-bold uppercase">Çmimi Total</span>
+                        <span id="calc-price-all" class="text-lg sm:text-xl font-black text-amber-400 mt-0.5 block">2,000 Lekë</span>
+                        <span id="calc-price-eur" class="text-[10px] text-amber-200/80 font-semibold block">≈ 20 €</span>
+                    </div>
+                </div>
+
+                <!-- Pricing Formula Breakdown -->
+                <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between text-[11px] text-slate-400 gap-2">
+                    <span id="pricing-formula-text">Tarifa bazë: 2,000 Lekë + 150 Lekë/km</span>
+                    <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-check-circle"></i> Çmim transparent pa kosto të fshehura</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: FLEET SHOWCASE (KAROTRECAT TANË) -->
+        <section class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+                <div>
+                    <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-truck-front text-amber-400"></i>
+                        Karotrecat Tanë (Flota)
+                    </h2>
+                    <p class="text-xs text-slate-400">Zgjidh mjetin e përshtatshëm për makinën tënde</p>
+                </div>
+                <span id="fleet-count-badge" class="text-xs font-bold bg-slate-800 text-amber-400 px-2.5 py-1 rounded-full border border-slate-700">
+                    3 Mjete Gati
+                </span>
+            </div>
+
+            <!-- Fleet Cards Grid -->
+            <div id="fleet-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 3: QUICK EMERGENCY TIPS -->
+        <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+                Këshilla Sigurie Derisa të Vijë Karotreci
+            </h3>
+            <ul class="text-xs text-slate-400 space-y-1.5 list-disc list-inside">
+                <li>Ndizni menjëherë <strong class="text-slate-200">katër bllokazhet (sinjalet e emergjencës)</strong>.</li>
+                <li>Vendosni trekëndëshin paralajmërues 50m pas makinës dhe vishni jelekun fosforeshent.</li>
+                <li>Qëndroni jashtë rrugës, pas barrierës mbrojtëse, dhe dërgoni vendndodhjen me butonin e gjelbër poshtë.</li>
+            </ul>
+        </section>
+
+    </main>
+
+    <!-- STICKY BOTTOM EMERGENCY ACTION BAR -->
+    <div class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800 p-3 shadow-[0_-10px_30px_rgba(0,0,0,0.6)]">
+        <div class="max-w-3xl mx-auto grid grid-cols-2 gap-2.5">
+            <!-- Direct Call Button -->
+            <a id="bottom-call-btn" href="tel:+355690000000" class="flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm py-3.5 px-4 rounded-2xl shadow-lg shadow-amber-500/25 transition active:scale-95 emergency-pulse">
+                <i class="fa-solid fa-phone-volume text-base"></i>
+                <span>TELEFONO TANI</span>
+            </a>
+
+            <!-- Send GPS & Price via WhatsApp -->
+            <button onclick="sendWhatsAppRequest()" class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-600/25 transition active:scale-95">
+                <i class="fa-brands fa-whatsapp text-lg"></i>
+                <span>Dërgo në WhatsApp</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION / MESSAGE BOX -->
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] bg-slate-800 border border-amber-500/50 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transition-all">
+        <i id="toast-icon" class="fa-solid fa-circle-info text-amber-400 text-lg"></i>
+        <p id="toast-message" class="text-xs sm:text-sm font-semibold flex-1"></p>
+    </div>
+
+    <!-- PWA IOS / MANUAL INSTALL MODAL -->
+    <div id="pwa-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black">
+                        <i class="fa-solid fa-truck-pickup"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">Instalo "Karotrec"</h3>
+                        <p class="text-xs text-slate-400">Shtoje në ekranin kryesor (Home Screen)</p>
+                    </div>
+                </div>
+                <button onclick="closePWAModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs text-slate-300 bg-slate-800/60 p-4 rounded-2xl border border-slate-700/70">
+                <div>
+                    <p class="font-bold text-amber-400 mb-1"><i class="fa-brands fa-android"></i> Për Android (Chrome):</p>
+                    <p>Prek ikonën e menysë <strong class="text-white">(⋮ tre pikat lart djathtas)</strong> dhe zgjidh <strong class="text-white">"Install app"</strong> ose <strong class="text-white">"Add to Home screen"</strong>.</p>
+                </div>
+                <div class="pt-2 border-t border-slate-700">
+                    <p class="font-bold text-sky-400 mb-1"><i class="fa-brands fa-apple"></i> Për iPhone / iOS (Safari):</p>
+                    <p>Prek butonin <strong class="text-white">Share <i class="fa-solid fa-arrow-up-from-bracket"></i></strong> poshtë në ekran dhe zgjidh <strong class="text-white">"Add to Home Screen"</strong>.</p>
+                </div>
+            </div>
+
+            <button onclick="closePWAModal()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">
+                E Kuptova
+            </button>
+        </div>
+    </div>
+
+    <!-- OWNER / PRONARI SETTINGS MODAL (PIN PROTECTED) -->
+    <div id="owner-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-5 my-auto shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">Paneli i Pronarit</h3>
+                        <p class="text-[11px] text-slate-400">Konfiguro çmimet, numrin e telefonit dhe karotrecat</p>
+                    </div>
+                </div>
+                <button onclick="closeOwnerModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- PIN Lock Screen -->
+            <div id="owner-pin-screen" class="space-y-3 py-2">
+                <p class="text-xs text-slate-300">Vendos kodin PIN të pronarit për të ndryshuar tarifat dhe flotën:</p>
+                <div class="flex gap-2">
+                    <input type="password" id="owner-pin-input" maxlength="6" placeholder="Shkruaj PIN-in (p.sh. 1234)" 
+                        class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white font-bold tracking-widest focus:outline-none focus:border-amber-500"
+                        onkeydown="if(event.key==='Enter') verifyOwnerPin()">
+                    <button onclick="verifyOwnerPin()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-3 rounded-xl">
+                        Hyr
+                    </button>
+                </div>
+                <p class="text-[11px] text-slate-400 bg-slate-800/70 p-2.5 rounded-xl border border-slate-700/60">
+                    <i class="fa-solid fa-circle-info text-amber-400"></i> Shënim për pronarin: PIN-i fillestar është <strong class="text-white">1234</strong> (mund ta ndryshoni sapo të hyni).
+                </p>
+            </div>
+
+            <!-- Unlocked Admin Dashboard -->
+            <div id="owner-settings-form" class="hidden space-y-4 max-h-[75vh] overflow-y-auto pr-1">
+                <!-- Business & Phone Info -->
+                <div class="space-y-2.5 bg-slate-800/50 p-3.5 rounded-2xl border border-slate-800">
+                    <h4 class="text-xs font-extrabold uppercase text-amber-400">Të Dhënat e Kontaktit</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Emri i Biznesit / Nëntitulli</label>
+                            <input type="text" id="cfg-business-name" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Numri i Telefonit & WhatsApp</label>
+                            <input type="text" id="cfg-phone" placeholder="+35569..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-semibold">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pricing Rules -->
+                <div class="space-y-2.5 bg-slate-800/50 p-3.5 rounded-2xl border border-slate-800">
+                    <h4 class="text-xs font-extrabold uppercase text-amber-400">Tarifat e Transportit (Lekë)</h4>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Nisja (Bazë)</label>
+                            <input type="number" id="cfg-base-fee" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Lekë / km</label>
+                            <input type="number" id="cfg-per-km" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Shtesë Nate %</label>
+                            <input type="number" id="cfg-night-pct" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fleet Management -->
+                <div class="space-y-2.5 bg-slate-800/50 p-3.5 rounded-2xl border border-slate-800">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-extrabold uppercase text-amber-400">Karotrecat e Mi (Flota)</h4>
+                        <button onclick="addNewTruckPrompt()" class="text-[11px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg font-bold">
+                            + Shto Karotrec
+                        </button>
+                    </div>
+                    <div id="admin-fleet-list" class="space-y-2">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Change PIN -->
+                <div class="bg-slate-800/50 p-3.5 rounded-2xl border border-slate-800 flex items-center justify-between gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-white">Ndrysho PIN-in e Pronarit</label>
+                        <span class="text-[10px] text-slate-400">Kodi i sigurisë për këtë panel</span>
+                    </div>
+                    <input type="text" id="cfg-new-pin" maxlength="6" class="w-28 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-center text-white font-bold">
+                </div>
+
+                <!-- Save Button -->
+                <div class="flex gap-2 pt-2">
+                    <button onclick="saveOwnerSettings()" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-sm shadow-lg">
+                        <i class="fa-solid fa-floppy-disk"></i> Ruaj Ndryshimet
+                    </button>
+                    <button onclick="resetToDefaults()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700">
+                        Rikthe Bazën
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. CONFIGURATION & DEFAULT DATA (KAROTREC COLLAKU)
+           ========================================================================== */
+        const STORAGE_KEY = 'karotrec_app_config_v1';
+
+        const DEFAULT_CONFIG = {
+            pin: '1234',
+            businessName: 'Karotrec Collaku • Ndihmë Rrugore 24/7',
+            phone: '+355 69 20 55 100',
+            baseFee: 2000,       // Tarifa bazë e nisjes në Lekë
+            perKmRate: 150,      // Çmimi për kilometër në Lekë
+            nightSurcharge: 20,  // Shtesë nate (%)
+            eurRate: 98,         // Kursi përafërt 1 EUR = 98 Lekë
+            trucks: [
+                {
+                    id: 'truck-1',
+                    name: 'Karotrec Platformë Hidraulike',
+                    model: 'Mercedes-Benz Atego • Platformë e Plotë',
+                    capacity: 'Deri në 3.5 Ton',
+                    specs: 'Ideale për vetura të ulëta, makina luksoze & të aksidentuara',
+                    multiplier: 1.0,
+                    available: true,
+                    badge: 'Më i Kërkuari'
+                },
+                {
+                    id: 'truck-2',
+                    name: 'Karotrec për Fuoristrada & Furgona',
+                    model: 'Iveco Daily Heavy Duty • Vinç 6 Ton',
+                    capacity: 'Deri në 4.5 Ton',
+                    specs: 'Për SUV 4x4, furgona mallrash dhe mjete të rënda',
+                    multiplier: 1.15,
+                    available: true,
+                    badge: 'Fuqi e Lartë'
+                },
+                {
+                    id: 'truck-3',
+                    name: 'Karotrec Ndërhyrje e Shpejtë',
+                    model: 'MAN TGL • Shërbim Ekspres 24/7',
+                    capacity: 'Deri në 3.0 Ton',
+                    specs: 'Gati në çdo moment për rrugët nacionale & autostrada',
+                    multiplier: 1.0,
+                    available: true,
+                    badge: 'Gati Tani'
+                }
+            ]
+        };
+
+        let appConfig = loadConfig();
+        let selectedTruckId = appConfig.trucks[0]?.id || 'truck-1';
+
+        // Map & Route State
+        let map;
+        let pickupMarker = null;
+        let dropoffMarker = null;
+        let routeLayer = null;
+        let mapClickMode = 'pickup'; // 'pickup' or 'dropoff'
+        let pickupCoords = null;     // { lat, lng, label }
+        let dropoffCoords = null;    // { lat, lng, label }
+        let currentDistanceKm = 0;
+        let currentDurationMin = 0;
+        let currentTotalALL = appConfig.baseFee;
+        let deferredInstallPrompt = null;
+
+        function loadConfig() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.warn('Nuk u lexua konfigurimi lokal:', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        }
+
+        function persistConfig() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+            } catch (e) {
+                console.warn('Nuk u ruajt konfigurimi:', e);
+            }
+        }
+
+        /* ==========================================================================
+           2. PWA MANIFEST & SERVICE WORKER (INSTALLABLE ON MOBILE)
+           ========================================================================== */
+        function setupPWA() {
+            // Generate crisp SVG icon as Data URI
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <rect width="512" height="512" rx="112" fill="#0f172a"/>
+                <rect x="24" y="24" width="464" height="464" rx="92" fill="#f59e0b"/>
+                <path d="M112 310h288v48H112zm36-96h140l44 56h68v40H148z" fill="#0f172a"/>
+                <circle cx="176" cy="364" r="38" fill="#0f172a" stroke="#f8fafc" stroke-width="10"/>
+                <circle cx="348" cy="364" r="38" fill="#0f172a" stroke="#f8fafc" stroke-width="10"/>
+                <text x="256" y="150" font-family="Arial,sans-serif" font-weight="900" font-size="58" fill="#0f172a" text-anchor="middle">KAROTREC</text>
+            </svg>`;
+            const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+            // Set Apple Touch Icon
+            const appleIcon = document.createElement('link');
+            appleIcon.rel = 'apple-touch-icon';
+            appleIcon.href = iconUrl;
+            document.head.appendChild(appleIcon);
+
+            // Dynamic Web App Manifest
+            const manifest = {
+                name: 'Karotrec - Ndihmë Rrugore 24/7',
+                short_name: 'Karotrec',
+                description: 'Aplikacion për shoferët kur ngecin në rrugë. Gjej vendndodhjen, llogarit çmimin dhe thirr karotrecin.',
+                start_url: window.location.href.split('#')[0],
+                display: 'standalone',
+                background_color: '#0f172a',
+                theme_color: '#f59e0b',
+                orientation: 'portrait',
+                icons: [
+                    { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                    { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            const manifestLink = document.createElement('link');
+            manifestLink.rel = 'manifest';
+            manifestLink.href = URL.createObjectURL(manifestBlob);
+            document.head.appendChild(manifestLink);
+
+            // Register lightweight inline Service Worker (works on HTTPS / localhost / GitHub Pages)
+            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                const swCode = `
+                    const CACHE_NAME = 'karotrec-pwa-v1';
+                    self.addEventListener('install', (e) => self.skipWaiting());
+                    self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+            }
+
+            // Capture Android/Chrome beforeinstallprompt
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+            });
+        }
+
+        function triggerPWAInstall() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt.userChoice.then((choice) => {
+                    if (choice.outcome === 'accepted') {
+                        showToast('Faleminderit! Aplikacioni "Karotrec" po instalohet.', 'fa-circle-check');
+                    }
+                    deferredInstallPrompt = null;
+                });
+            } else {
+                document.getElementById('pwa-modal').classList.remove('hidden');
+            }
+        }
+
+        function closePWAModal() {
+            document.getElementById('pwa-modal').classList.add('hidden');
+        }
+
+        /* ==========================================================================
+           3. INTERACTIVE MAP (LEAFLET + OSM + OSRM ROUTING)
+           ========================================================================== */
+        function initMap() {
+            // Centered on Prrenjas / Elbasan / Tirana corridor in Albania
+            const defaultCenter = [41.0697, 20.5492]; // Prrenjas, Albania
+            map = L.map('map', {
+                zoomControl: true,
+                attributionControl: true
+            }).setView(defaultCenter, 10);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+
+            // Handle Map Clicks to set Pickup (A) or Dropoff (B)
+            map.on('click', async function(e) {
+                const { lat, lng } = e.latlng;
+                if (mapClickMode === 'pickup') {
+                    await setPickupLocation(lat, lng, `Koordinata (${lat.toFixed(4)}, ${lng.toFixed(4)})`, true);
+                    setMapClickMode('dropoff');
+                } else {
+                    await setDropoffLocation(lat, lng, `Koordinata (${lat.toFixed(4)}, ${lng.toFixed(4)})`, true);
+                }
+            });
+        }
+
+        function setMapClickMode(mode) {
+            mapClickMode = mode;
+            const pickupBtn = document.getElementById('mode-pickup-btn');
+            const dropoffBtn = document.getElementById('mode-dropoff-btn');
+            const dot = document.getElementById('map-mode-dot');
+            const text = document.getElementById('map-mode-text');
+
+            if (mode === 'pickup') {
+                pickupBtn.className = 'px-2.5 py-1.5 rounded-lg bg-red-500/25 text-red-300 border border-red-500/60 text-[11px] font-bold';
+                dropoffBtn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-700 text-slate-300 border border-slate-600 text-[11px] font-bold';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse';
+                text.textContent = 'Prek hartën për Pikën A (Ku ke ngecur)';
+            } else {
+                dropoffBtn.className = 'px-2.5 py-1.5 rounded-lg bg-sky-500/25 text-sky-300 border border-sky-500/60 text-[11px] font-bold';
+                pickupBtn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-700 text-slate-300 border border-slate-600 text-[11px] font-bold';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-500 animate-pulse';
+                text.textContent = 'Prek hartën për Pikën B (Destinacioni)';
+            }
+        }
+
+        function createPinIcon(letter, bgColor) {
+            return L.divIcon({
+                className: '',
+                html: `<div class="custom-pin" style="width:34px;height:34px;background:${bgColor};font-size:14px;">${letter}</div>`,
+                iconSize: [34, 34],
+                iconAnchor: [17, 17]
+            });
+        }
+
+        async function setPickupLocation(lat, lng, label, shouldReverseGeocode = false) {
+            pickupCoords = { lat, lng, label };
+            document.getElementById('pickup-input').value = label;
+
+            if (pickupMarker) map.removeLayer(pickupMarker);
+            pickupMarker = L.marker([lat, lng], {
+                icon: createPinIcon('A', '#ef4444'),
+                draggable: true
+            }).addTo(map);
+
+            pickupMarker.on('dragend', async function(ev) {
+                const pos = ev.target.getLatLng();
+                await setPickupLocation(pos.lat, pos.lng, `Koordinata (${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)})`, true);
+            });
+
+            if (shouldReverseGeocode) {
+                const resolvedName = await reverseGeocode(lat, lng);
+                if (resolvedName) {
+                    pickupCoords.label = resolvedName;
+                    document.getElementById('pickup-input').value = resolvedName;
+                }
+            }
+
+            fitMapAndCalculateRoute();
+        }
+
+        async function setDropoffLocation(lat, lng, label, shouldReverseGeocode = false) {
+            dropoffCoords = { lat, lng, label };
+            document.getElementById('dropoff-input').value = label;
+
+            if (dropoffMarker) map.removeLayer(dropoffMarker);
+            dropoffMarker = L.marker([lat, lng], {
+                icon: createPinIcon('B', '#0ea5e9'),
+                draggable: true
+            }).addTo(map);
+
+            dropoffMarker.on('dragend', async function(ev) {
+                const pos = ev.target.getLatLng();
+                await setDropoffLocation(pos.lat, pos.lng, `Koordinata (${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)})`, true);
+            });
+
+            if (shouldReverseGeocode) {
+                const resolvedName = await reverseGeocode(lat, lng);
+                if (resolvedName) {
+                    dropoffCoords.label = resolvedName;
+                    document.getElementById('dropoff-input').value = resolvedName;
+                }
+            }
+
+            fitMapAndCalculateRoute();
+        }
+
+        function setQuickDropoff(name, lat, lng) {
+            setDropoffLocation(lat, lng, name, false);
+            showToast(`Destinacioni u vendos: ${name}`, 'fa-location-dot');
+        }
+
+        // GPS Geolocation for Stranded Driver
+        function locateUserGPS() {
+            if (!navigator.geolocation) {
+                showToast('Telefoni juaj nuk e mbështet GPS-in.', 'fa-triangle-exclamation');
+                return;
+            }
+            const btn = document.getElementById('btn-gps');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Po kërkoj...</span>`;
+
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    const { latitude, longitude } = pos.coords;
+                    await setPickupLocation(latitude, longitude, `Vendndodhja ime GPS (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`, true);
+                    map.setView([latitude, longitude], 14);
+                    setMapClickMode('dropoff');
+                    btn.innerHTML = originalHTML;
+                    showToast('Vendndodhja juaj u gjet me saktësi! Tani zgjidhni destinacionin.', 'fa-circle-check');
+                },
+                (err) => {
+                    btn.innerHTML = originalHTML;
+                    showToast('Nuk u mor dot GPS-i. Aktivizoni "Location" në telefon ose prekni hartën.', 'fa-triangle-exclamation');
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        // Address Search via Nominatim (OpenStreetMap)
+        async function searchAddress(type) {
+            const inputEl = document.getElementById(type === 'pickup' ? 'pickup-input' : 'dropoff-input');
+            const resultsEl = document.getElementById(type === 'pickup' ? 'pickup-results' : 'dropoff-results');
+            const query = inputEl.value.trim();
+
+            if (!query) {
+                showToast('Shkruani emrin e një qyteti ose rruge.', 'fa-magnifying-glass');
+                return;
+            }
+
+            resultsEl.innerHTML = `<div class="p-3 text-xs text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Duke kërkuar "${query}"...</div>`;
+            resultsEl.classList.remove('hidden');
+
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ', Albania')}&limit=5`;
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (!data || data.length === 0) {
+                    resultsEl.innerHTML = `<div class="p-3 text-xs text-slate-400">Nuk u gjet asnjë vend. Provoni të prekni direkt hartën.</div>`;
+                    return;
+                }
+
+                resultsEl.innerHTML = data.map(item => {
+                    const cleanName = item.display_name.split(',').slice(0, 3).join(', ');
+                    return `
+                        <button type="button" onclick="selectSearchResult('${type}', ${item.lat}, ${item.lon}, '${cleanName.replace(/'/g, "\\'")}')"
+                            class="w-full text-left px-3.5 py-2.5 text-xs text-slate-200 hover:bg-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot text-amber-400 shrink-0"></i>
+                            <span class="truncate">${cleanName}</span>
+                        </button>
+                    `;
+                }).join('');
+            } catch (e) {
+                resultsEl.classList.add('hidden');
+                showToast('Gabim në kërkim. Prekni direkt mbi hartë.', 'fa-wifi');
+            }
+        }
+
+        function selectSearchResult(type, lat, lng, label) {
+            document.getElementById(type === 'pickup' ? 'pickup-results' : 'dropoff-results').classList.add('hidden');
+            if (type === 'pickup') {
+                setPickupLocation(lat, lng, label, false);
+                setMapClickMode('dropoff');
+            } else {
+                setDropoffLocation(lat, lng, label, false);
+            }
+        }
+
+        async function reverseGeocode(lat, lng) {
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+                const data = await res.json();
+                if (data && data.display_name) {
+                    return data.display_name.split(',').slice(0, 3).join(', ');
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        // Calculate Road Route via OSRM (with Haversine fallback)
+        async function fitMapAndCalculateRoute() {
+            if (pickupCoords && !dropoffCoords) {
+                map.setView([pickupCoords.lat, pickupCoords.lng], 13);
+                return;
+            }
+            if (!pickupCoords && dropoffCoords) {
+                map.setView([dropoffCoords.lat, dropoffCoords.lng], 13);
+                return;
+            }
+            if (!pickupCoords || !dropoffCoords) return;
+
+            // Fit bounds to show both pins
+            const bounds = L.latLngBounds([
+                [pickupCoords.lat, pickupCoords.lng],
+                [dropoffCoords.lat, dropoffCoords.lng]
+            ]);
+            map.fitBounds(bounds, { padding: [45, 45] });
+
+            if (routeLayer) {
+                map.removeLayer(routeLayer);
+                routeLayer = null;
+            }
+
+            try {
+                const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${pickupCoords.lng},${pickupCoords.lat};${dropoffCoords.lng},${dropoffCoords.lat}?overview=full&geometries=geojson`;
+                const res = await fetch(osrmUrl);
+                const data = await res.json();
+
+                if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
+                    const route = data.routes[0];
+                    currentDistanceKm = route.distance / 1000;
+                    currentDurationMin = Math.round(route.duration / 60);
+
+                    routeLayer = L.geoJSON(route.geometry, {
+                        style: {
+                            color: '#f59e0b',
+                            weight: 5,
+                            opacity: 0.9
+                        }
+                    }).addTo(map);
+                } else {
+                    throw new Error('OSRM fallback');
+                }
+            } catch (e) {
+                // Fallback: Haversine * 1.28 road curvature factor
+                const straightKm = haversineKm(pickupCoords.lat, pickupCoords.lng, dropoffCoords.lat, dropoffCoords.lng);
+                currentDistanceKm = straightKm * 1.28;
+                currentDurationMin = Math.round((currentDistanceKm / 55) * 60);
+
+                routeLayer = L.polyline([
+                    [pickupCoords.lat, pickupCoords.lng],
+                    [dropoffCoords.lat, dropoffCoords.lng]
+                ], {
+                    color: '#f59e0b',
+                    weight: 4,
+                    dashArray: '8, 8'
+                }).addTo(map);
+            }
+
+            recalculatePrice();
+        }
+
+        function haversineKm(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function resetLocations() {
+            pickupCoords = null;
+            dropoffCoords = null;
+            currentDistanceKm = 0;
+            currentDurationMin = 0;
+            document.getElementById('pickup-input').value = '';
+            document.getElementById('dropoff-input').value = '';
+            if (pickupMarker) map.removeLayer(pickupMarker);
+            if (dropoffMarker) map.removeLayer(dropoffMarker);
+            if (routeLayer) map.removeLayer(routeLayer);
+            pickupMarker = null;
+            dropoffMarker = null;
+            routeLayer = null;
+            setMapClickMode('pickup');
+            recalculatePrice();
+            showToast('Harta u pastrua.', 'fa-rotate-left');
+        }
+
+        /* ==========================================================================
+           4. DYNAMIC PRICE CALCULATOR & FLEET RENDERER
+           ========================================================================== */
+        function recalculatePrice() {
+            const selectedTruck = appConfig.trucks.find(t => t.id === selectedTruckId) || appConfig.trucks[0];
+            const multiplier = selectedTruck ? (parseFloat(selectedTruck.multiplier) || 1.0) : 1.0;
+            const isNight = document.getElementById('night-tariff-toggle').checked;
+
+            let rawTotal = Number(appConfig.baseFee) + (currentDistanceKm * Number(appConfig.perKmRate));
+            rawTotal = rawTotal * multiplier;
+
+            if (isNight) {
+                rawTotal = rawTotal * (1 + (Number(appConfig.nightSurcharge) / 100));
+            }
+
+            // Round to nearest 100 Lekë for clean pricing
+            currentTotalALL = Math.round(rawTotal / 100) * 100;
+            const approxEur = Math.round(currentTotalALL / (appConfig.eurRate || 98));
+
+            document.getElementById('calc-distance').textContent = `${currentDistanceKm.toFixed(1)} km`;
+            document.getElementById('calc-duration').textContent = currentDurationMin > 0 ? `~${currentDurationMin} min` : '-- min';
+            document.getElementById('calc-price-all').textContent = `${currentTotalALL.toLocaleString('en-US')} Lekë`;
+            document.getElementById('calc-price-eur').textContent = `≈ ${approxEur} €`;
+
+            let formulaStr = `Tarifa bazë: ${Number(appConfig.baseFee).toLocaleString('en-US')} Lekë + ${appConfig.perKmRate} Lekë/km`;
+            if (multiplier > 1) formulaStr += ` (Mjet i rëndë x${multiplier})`;
+            if (isNight) formulaStr += ` (+${appConfig.nightSurcharge}% natë)`;
+            document.getElementById('pricing-formula-text').textContent = formulaStr;
+        }
+
+        function renderFleet() {
+            const container = document.getElementById('fleet-container');
+            const badge = document.getElementById('fleet-count-badge');
+            const availableCount = appConfig.trucks.filter(t => t.available).length;
+            badge.textContent = `${availableCount} Mjete Gati`;
+
+            container.innerHTML = appConfig.trucks.map(truck => {
+                const isSelected = truck.id === selectedTruckId;
+                return `
+                    <div onclick="selectTruck('${truck.id}')" 
+                        class="cursor-pointer rounded-2xl p-4 border-2 transition-all relative overflow-hidden ${
+                            isSelected 
+                            ? 'bg-slate-800/95 border-amber-500 shadow-lg shadow-amber-500/10' 
+                            : 'bg-slate-900 border-slate-800 hover:border-slate-700'
+                        }">
+                        <!-- Top Row: Icon + Status -->
+                        <div class="flex items-start justify-between gap-2 mb-2.5">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-11 h-11 rounded-xl ${isSelected ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-amber-400'} flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-truck-pickup text-lg"></i>
+                                </div>
+                                <div>
+                                    <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 mb-0.5">
+                                        ${truck.badge || '24/7'}
+                                    </span>
+                                    <h3 class="text-sm font-black text-white leading-tight">${truck.name}</h3>
+                                </div>
+                            </div>
+                            <span class="shrink-0 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full ${
+                                truck.available 
+                                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' 
+                                : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                            }">
+                                <span class="w-1.5 h-1.5 rounded-full ${truck.available ? 'bg-emerald-400' : 'bg-rose-400'}"></span>
+                                ${truck.available ? 'I Lirë' : 'Në Shërbim'}
+                            </span>
+                        </div>
+
+                        <!-- Truck Details -->
+                        <p class="text-xs font-semibold text-slate-300">${truck.model}</p>
+                        <p class="text-[11px] text-slate-400 mt-1">${truck.specs}</p>
+
+                        <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs">
+                            <span class="text-slate-300 font-bold"><i class="fa-solid fa-weight-hanging text-amber-400 mr-1"></i> ${truck.capacity}</span>
+                            <span class="font-extrabold ${isSelected ? 'text-amber-400' : 'text-slate-400'}">
+                                ${isSelected ? '<i class="fa-solid fa-circle-check"></i> E Zgjedhur' : 'Zgjidh mjetin'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectTruck(truckId) {
+            selectedTruckId = truckId;
+            renderFleet();
+            recalculatePrice();
+        }
+
+        function syncContactUI() {
+            document.getElementById('header-subtitle').textContent = appConfig.businessName;
+            const cleanTel = appConfig.phone.replace(/\s+/g, '');
+            const displayLink = document.getElementById('display-phone-link');
+            displayLink.textContent = appConfig.phone;
+            displayLink.href = `tel:${cleanTel}`;
+            document.getElementById('top-call-btn').href = `tel:${cleanTel}`;
+            document.getElementById('bottom-call-btn').href = `tel:${cleanTel}`;
+        }
+
+        /* ==========================================================================
+           5. WHATSAPP DISPATCH & CLIPBOARD HELPERS
+           ========================================================================== */
+        function sendWhatsAppRequest() {
+            const selectedTruck = appConfig.trucks.find(t => t.id === selectedTruckId) || appConfig.trucks[0];
+            const cleanWaPhone = appConfig.phone.replace(/[^0-9]/g, '');
+
+            let pickupText = 'Nuk është përcaktuar ende';
+            let pickupMapLink = '';
+            if (pickupCoords) {
+                pickupText = pickupCoords.label;
+                pickupMapLink = `https://www.google.com/maps?q=${pickupCoords.lat},${pickupCoords.lng}`;
+            }
+
+            let dropoffText = 'Nuk është përcaktuar ende';
+            let dropoffMapLink = '';
+            if (dropoffCoords) {
+                dropoffText = dropoffCoords.label;
+                dropoffMapLink = `https://www.google.com/maps?q=${dropoffCoords.lat},${dropoffCoords.lng}`;
+            }
+
+            const message = [
+                `🚨 *KËRKESË PËR KAROTREC (Ndihmë Rrugore)*`,
+                `--------------------------------`,
+                `📍 *Ku kam ngecur:* ${pickupText}`,
+                pickupMapLink ? `🗺️ Harta Nisja: ${pickupMapLink}` : '',
+                `🏁 *Destinacioni:* ${dropoffText}`,
+                dropoffMapLink ? `🗺️ Harta Destinacioni: ${dropoffMapLink}` : '',
+                `📏 *Distanca:* ${currentDistanceKm.toFixed(1)} km`,
+                `🚛 *Karotreci i zgjedhur:* ${selectedTruck ? selectedTruck.name : 'Standard'}`,
+                `💰 *Çmimi i llogaritur:* ${currentTotalALL.toLocaleString('en-US')} Lekë`,
+                `--------------------------------`,
+                `Ju lutem më konfirmoni sa shpejt niseni!`
+            ].filter(Boolean).join('\n');
+
+            const waUrl = `https://wa.me/${cleanWaPhone}?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank');
+        }
+
+        function copyPhoneNumber() {
+            const tempInput = document.createElement('input');
+            tempInput.value = appConfig.phone;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`Numri ${appConfig.phone} u kopjua!`, 'fa-copy');
+        }
+
+        function showToast(msg, iconClass = 'fa-circle-info') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            document.getElementById('toast-icon').className = `fa-solid ${iconClass} text-amber-400 text-lg`;
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3500);
+        }
+
+        /* ==========================================================================
+           6. OWNER / PRONARI SETTINGS MODAL (PIN PROTECTED)
+           ========================================================================== */
+        function openOwnerModal() {
+            document.getElementById('owner-modal').classList.remove('hidden');
+            document.getElementById('owner-pin-screen').classList.remove('hidden');
+            document.getElementById('owner-settings-form').classList.add('hidden');
+            document.getElementById('owner-pin-input').value = '';
+            setTimeout(() => document.getElementById('owner-pin-input').focus(), 100);
+        }
+
+        function closeOwnerModal() {
+            document.getElementById('owner-modal').classList.add('hidden');
+        }
+
+        function verifyOwnerPin() {
+            const entered = document.getElementById('owner-pin-input').value.trim();
+            if (entered === appConfig.pin) {
+                document.getElementById('owner-pin-screen').classList.add('hidden');
+                document.getElementById('owner-settings-form').classList.remove('hidden');
+                populateOwnerForm();
+            } else {
+                showToast('PIN i gabuar! Provoni përsëri (PIN fillestar: 1234).', 'fa-lock');
+            }
+        }
+
+        function populateOwnerForm() {
+            document.getElementById('cfg-business-name').value = appConfig.businessName;
+            document.getElementById('cfg-phone').value = appConfig.phone;
+            document.getElementById('cfg-base-fee').value = appConfig.baseFee;
+            document.getElementById('cfg-per-km').value = appConfig.perKmRate;
+            document.getElementById('cfg-night-pct').value = appConfig.nightSurcharge;
+            document.getElementById('cfg-new-pin').value = appConfig.pin;
+            renderAdminFleetList();
+        }
+
+        function renderAdminFleetList() {
+            const list = document.getElementById('admin-fleet-list');
+            list.innerHTML = appConfig.trucks.map((t, idx) => `
+                <div class="bg-slate-900 border border-slate-700 rounded-xl p-2.5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <input type="text" value="${t.name}" onchange="updateTruckField(${idx}, 'name', this.value)"
+                            class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-bold">
+                        <button onclick="toggleTruckAvailability(${idx})" class="px-2 py-1 rounded-lg text-[10px] font-bold ${t.available ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}">
+                            ${t.available ? 'I Lirë' : 'I Zënë'}
+                        </button>
+                        ${appConfig.trucks.length > 1 ? `
+                            <button onclick="removeTruck(${idx})" class="text-rose-400 hover:text-rose-300 px-1.5">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" value="${t.model}" onchange="updateTruckField(${idx}, 'model', this.value)" placeholder="Modeli i mjetit"
+                            class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-300">
+                        <input type="text" value="${t.capacity}" onchange="updateTruckField(${idx}, 'capacity', this.value)" placeholder="Kapaciteti (p.sh. 3.5 Ton)"
+                            class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-300">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateTruckField(index, field, val) {
+            appConfig.trucks[index][field] = val;
+        }
+
+        function toggleTruckAvailability(index) {
+            appConfig.trucks[index].available = !appConfig.trucks[index].available;
+            renderAdminFleetList();
+        }
+
+        function addNewTruckPrompt() {
+            appConfig.trucks.push({
+                id: 'truck-' + Date.now(),
+                name: 'Karotrec i Ri',
+                model: 'Modeli i Karotrecit',
+                capacity: 'Deri në 3.5 Ton',
+                specs: 'Shërbim 24/7 në të gjithë Shqipërinë',
+                multiplier: 1.0,
+                available: true,
+                badge: '24/7'
+            });
+            renderAdminFleetList();
+        }
+
+        function removeTruck(index) {
+            appConfig.trucks.splice(index, 1);
+            if (!appConfig.trucks.some(t => t.id === selectedTruckId)) {
+                selectedTruckId = appConfig.trucks[0].id;
+            }
+            renderAdminFleetList();
+        }
+
+        function saveOwnerSettings() {
+            appConfig.businessName = document.getElementById('cfg-business-name').value.trim() || DEFAULT_CONFIG.businessName;
+            appConfig.phone = document.getElementById('cfg-phone').value.trim() || DEFAULT_CONFIG.phone;
+            appConfig.baseFee = Math.max(0, Number(document.getElementById('cfg-base-fee').value) || 0);
+            appConfig.perKmRate = Math.max(0, Number(document.getElementById('cfg-per-km').value) || 0);
+            appConfig.nightSurcharge = Math.max(0, Number(document.getElementById('cfg-night-pct').value) || 0);
+            const newPin = document.getElementById('cfg-new-pin').value.trim();
+            if (newPin.length >= 4) {
+                appConfig.pin = newPin;
+            }
+
+            persistConfig();
+            syncContactUI();
+            renderFleet();
+            recalculatePrice();
+            closeOwnerModal();
+            showToast('Cilësimet e pronarit u ruajtën me sukses!', 'fa-circle-check');
+        }
+
+        function resetToDefaults() {
+            appConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+            selectedTruckId = appConfig.trucks[0].id;
+            persistConfig();
+            populateOwnerForm();
+            syncContactUI();
+            renderFleet();
+            recalculatePrice();
+            showToast('Cilësimet u rikthyen në gjendjen fillestare.', 'fa-rotate-left');
+        }
+
+        /* ==========================================================================
+           7. APP INITIALIZATION
+           ========================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            setupPWA();
+            syncContactUI();
+            initMap();
+            renderFleet();
+            recalculatePrice();
+        });
+    </script>
+</body>
+</html>
+```
