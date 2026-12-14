@@ -29,7 +29,7 @@
                     colors: {
                         brand: {
                             amber: '#f59e0b',
-                            yellow: '#fbbf24',
+                            red: '#fbbf24',
                             dark: '#0f172a',
                             card: '#1e293b',
                             surface: '#334155'
@@ -168,7 +168,7 @@
                 <div>
                     <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Linja e Urgjencës 24 Orë</span>
                     <a id="display-phone-link" href="tel:+355690000000" class="text-base sm:text-lg font-black text-white hover:text-amber-400 transition">
-                        +355 69 00 00 000
+                        +355 684466887
                     </a>
                 </div>
             </div>
@@ -310,7 +310,7 @@
 
                 <!-- Pricing Formula Breakdown -->
                 <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between text-[11px] text-slate-400 gap-2">
-                    <span id="pricing-formula-text">Tarifa bazë: 2,000 Lekë + 150 Lekë/km</span>
+                    <span id="pricing-formula-text">Tarifa bazë: 1,500 Lekë + 150 Lekë/km</span>
                     <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-check-circle"></i> Çmim transparent pa kosto të fshehura</span>
                 </div>
             </div>
@@ -356,7 +356,7 @@
     <div class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800 p-3 shadow-[0_-10px_30px_rgba(0,0,0,0.6)]">
         <div class="max-w-3xl mx-auto grid grid-cols-2 gap-2.5">
             <!-- Direct Call Button -->
-            <a id="bottom-call-btn" href="tel:+355690000000" class="flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm py-3.5 px-4 rounded-2xl shadow-lg shadow-amber-500/25 transition active:scale-95 emergency-pulse">
+            <a id="bottom-call-btn" href="tel:+355684466887" class="flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm py-3.5 px-4 rounded-2xl shadow-lg shadow-amber-500/25 transition active:scale-95 emergency-pulse">
                 <i class="fa-solid fa-phone-volume text-base"></i>
                 <span>TELEFONO TANI</span>
             </a>
@@ -430,7 +430,7 @@
 
             <!-- PIN Lock Screen -->
             <div id="owner-pin-screen" class="space-y-3 py-2">
-                <p class="text-xs text-slate-300">Vendos kodin PIN të pronarit për të ndryshuar tarifat dhe flotën:</KCollaku>
+                <p class="text-xs text-slate-300">Vendos kodin PIN të pronarit për të ndryshuar tarifat dhe flotën:</p>
                 <div class="flex gap-2">
                     <input type="password" id="owner-pin-input" maxlength="6" placeholder="Shkruaj PIN-in" 
                         class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white font-bold tracking-widest focus:outline-none focus:border-amber-500"
@@ -440,7 +440,7 @@
                     </button>
                 </div>
                 <p class="text-[11px] text-slate-400 bg-slate-800/70 p-2.5 rounded-xl border border-slate-700/60">
-                    <i class="fa-solid fa-circle-info text-amber-400"></i> Shënim për pronarin: PIN-i fillestar është <strong class="text-white">1234</strong> (mund ta ndryshoni sapo të hyni).
+                    <i class="fa-solid fa-circle-info text-amber-400"></i> Shënim për pronarin: PIN-i fillestar është <strong class="text-white">Collak</strong> (mund ta ndryshoni sapo të hyni).
                 </p>
             </div>
 
@@ -522,13 +522,13 @@
         const STORAGE_KEY = 'karotrec_app_config_v1';
 
         const DEFAULT_CONFIG = {
-            pin: '1234',
+            pin: 'Collak',
             businessName: 'Karotrec Collaku • Ndihmë Rrugore 24/7',
             phone: '+355 684466887',
             baseFee: 1500,       // Tarifa bazë e nisjes në Lekë
             perKmRate: 150,      // Çmimi për kilometër në Lekë
             nightSurcharge: 20,  // Shtesë nate (%)
-            eurRate: 98,         // Kursi përafërt 1 EUR = 89 Lekë
+            eurRate: 89,         // Kursi përafërt 1 EUR = 89 Lekë
             trucks: [
                 {
                     id: 'truck-1',
