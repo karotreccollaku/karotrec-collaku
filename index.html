@@ -430,9 +430,9 @@
 
             <!-- PIN Lock Screen -->
             <div id="owner-pin-screen" class="space-y-3 py-2">
-                <p class="text-xs text-slate-300">Vendos kodin PIN të pronarit për të ndryshuar tarifat dhe flotën:</p>
+                <p class="text-xs text-slate-300">Vendos kodin PIN të pronarit për të ndryshuar tarifat dhe flotën:</KCollaku>
                 <div class="flex gap-2">
-                    <input type="password" id="owner-pin-input" maxlength="6" placeholder="Shkruaj PIN-in (p.sh. 1234)" 
+                    <input type="password" id="owner-pin-input" maxlength="6" placeholder="Shkruaj PIN-in" 
                         class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white font-bold tracking-widest focus:outline-none focus:border-amber-500"
                         onkeydown="if(event.key==='Enter') verifyOwnerPin()">
                     <button onclick="verifyOwnerPin()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-3 rounded-xl">
@@ -528,7 +528,7 @@
             baseFee: 1500,       // Tarifa bazë e nisjes në Lekë
             perKmRate: 150,      // Çmimi për kilometër në Lekë
             nightSurcharge: 20,  // Shtesë nate (%)
-            eurRate: 98,         // Kursi përafërt 1 EUR = 98 Lekë
+            eurRate: 98,         // Kursi përafërt 1 EUR = 89 Lekë
             trucks: [
                 {
                     id: 'truck-1',
@@ -536,7 +536,7 @@
                     model: 'Mercedes-Benz Atego • Platformë e Plotë',
                     capacity: 'Deri në 3.5 Ton',
                     specs: 'Ideale për vetura të ulëta, makina luksoze & të aksidentuara',
-                    multiplier: 1.0,
+                    multiplier: 1.15,
                     available: true,
                     badge: 'Më i Kërkuari'
                 },
