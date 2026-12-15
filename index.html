@@ -115,36 +115,36 @@
     <div class="h-1.5 w-full bg-[repeating-linear-gradient(45deg,#f59e0b,#f59e0b_12px,#0f172a_12px,#0f172a_24px)]"></div>
 
     <!-- Header / Navbar -->
-    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-4 py-3">
         <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
             <!-- Brand Logo & Name -->
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20">
-                    <i class="fa-solid fa-truck-pickup text-xl"></i>
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20 shrink-0">
+                    <i class="fa-solid fa-truck-pickup text-lg sm:text-xl"></i>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-xl font-black tracking-tight text-white leading-none">KAROTREC</h1>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-lg sm:text-xl font-black tracking-tight text-white leading-none">KAROTREC</h1>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> 24/7
                         </span>
                     </div>
-                    <p id="header-subtitle" class="text-xs text-slate-400 font-medium mt-0.5">Karotrec Collaku • Ndihmë Rrugore</p>
+                    <p id="header-subtitle" class="text-xs text-slate-400 font-medium mt-0.5 truncate max-w-[140px] sm:max-w-none">Karotrec Collaku • Ndihmë Rrugore</p>
                 </div>
             </div>
 
             <!-- Action Buttons (Share + Install PWA + Owner Settings) -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <button onclick="shareKarotrecApp()" title="Shpërnda aplikacionin" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-amber-400 transition active:scale-95">
-                    <i class="fa-solid fa-share-nodes"></i>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button onclick="shareKarotrecApp()" title="Shpërnda aplikacionin" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-amber-400 transition active:scale-95 shrink-0">
+                    <i class="fa-solid fa-share-nodes text-sm"></i>
                 </button>
-                <button id="btn-install-pwa" onclick="triggerPWAInstall()" class="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/40 px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95">
+                <button id="btn-install-pwa" onclick="triggerPWAInstall()" class="flex items-center gap-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/40 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition active:scale-95 shrink-0">
                     <i class="fa-solid fa-download"></i>
                     <span class="hidden sm:inline">Instalo App</span>
                     <span class="sm:hidden">Instalo</span>
                 </button>
-                <button onclick="openOwnerModal()" title="Paneli i Pronarit (Çmimet & Flota)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-amber-400 transition active:scale-95">
-                    <i class="fa-solid fa-sliders"></i>
+                <button onclick="openOwnerModal()" title="Paneli i Pronarit (Çmimet & Flota)" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-amber-400 transition active:scale-95 shrink-0">
+                    <i class="fa-solid fa-sliders text-sm"></i>
                 </button>
             </div>
         </div>
@@ -505,9 +505,6 @@
                         Hyr
                     </button>
                 </div>
-                <p class="text-[11px] text-slate-400 bg-slate-800/70 p-2.5 rounded-xl border border-slate-700/60">
-                    <i class="fa-solid fa-circle-info text-amber-400"></i> Shënim për pronarin: PIN-i fillestar është <strong class="text-white">Collak</strong> (mund ta ndryshoni sapo të hyni).
-                </p>
             </div>
 
             <!-- Unlocked Admin Dashboard -->
@@ -697,7 +694,15 @@
            2. PWA MANIFEST & SERVICE WORKER (INSTALLABLE ON MOBILE)
            ========================================================================== */
         function setupPWA() {
-            const iconUrl = new URL('logo.png', window.location.href).href;
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <rect width="512" height="512" rx="112" fill="#0f172a"/>
+                <rect x="24" y="24" width="464" height="464" rx="92" fill="#f59e0b"/>
+                <path d="M112 310h288v48H112zm36-96h140l44 56h68v40H148z" fill="#0f172a"/>
+                <circle cx="176" cy="364" r="38" fill="#0f172a" stroke="#f8fafc" stroke-width="10"/>
+                <circle cx="348" cy="364" r="38" fill="#0f172a" stroke="#f8fafc" stroke-width="10"/>
+                <text x="256" y="150" font-family="Arial,sans-serif" font-weight="900" font-size="58" fill="#0f172a" text-anchor="middle">KAROTREC</text>
+            </svg>`;
+            const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
 
             const appleIcon = document.createElement('link');
             appleIcon.rel = 'apple-touch-icon';
@@ -1300,7 +1305,7 @@
                 document.getElementById('owner-settings-form').classList.remove('hidden');
                 populateOwnerForm();
             } else {
-                showToast('PIN i gabuar! Provoni përsëri (PIN fillestar: Collak).', 'fa-lock');
+                showToast('PIN i gabuar! Provoni përsëri.', 'fa-lock');
             }
         }
 
