@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="sq" class="dark">
 <head>
@@ -10,6 +9,19 @@
     <meta name="apple-mobile-web-app-title" content="Karotrec">
     <meta name="description" content="Karotrec Collaku - Ndihmë e shpejtë rrugore 24/7. Gjeni vendndodhjen, llogaritni çmimin dhe thirrni karotrecin më të afërt.">
     <title>Karotrec | Ndihmë Rrugore 24/7</title>
+
+    <!-- Open Graph (WhatsApp, Facebook, Messenger, Instagram, Viber) -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="sq_AL">
+    <meta property="og:site_name" content="Karotrec Collaku">
+    <meta property="og:title" content="Karotrec 24/7 — Ndihmë Rrugore & Llogaritje Çmimi">
+    <meta property="og:description" content="Ngece në rrugë? Gjej vendndodhjen me GPS, shiko çmimin sipas km dhe kontakto menjëherë Karotrec Collaku në +355 684466887.">
+    <meta property="og:url" content="https://renicollaku17-arch.github.io/karotrec-collaku/">
+
+    <!-- Twitter / Social Card Preview -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Karotrec 24/7 — Ndihmë Rrugore & Llogaritje Çmimi">
+    <meta name="twitter:description" content="Ngece në rrugë? Gjej vendndodhjen me GPS, shiko çmimin sipas km dhe kontakto menjëherë Karotrec Collaku.">
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -121,8 +133,11 @@
                 </div>
             </div>
 
-            <!-- Action Buttons (Install PWA + Owner Settings) -->
-            <div class="flex items-center gap-2">
+            <!-- Action Buttons (Share + Install PWA + Owner Settings) -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button onclick="shareKarotrecApp()" title="Shpërnda aplikacionin" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-amber-400 transition active:scale-95">
+                    <i class="fa-solid fa-share-nodes"></i>
+                </button>
                 <button id="btn-install-pwa" onclick="triggerPWAInstall()" class="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/40 px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95">
                     <i class="fa-solid fa-download"></i>
                     <span class="hidden sm:inline">Instalo App</span>
@@ -167,7 +182,7 @@
                 </div>
                 <div>
                     <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Linja e Urgjencës 24 Orë</span>
-                    <a id="display-phone-link" href="tel:+355690000000" class="text-base sm:text-lg font-black text-white hover:text-amber-400 transition">
+                    <a id="display-phone-link" href="tel:+355684466887" class="text-base sm:text-lg font-black text-white hover:text-amber-400 transition">
                         +355 684466887
                     </a>
                 </div>
@@ -176,7 +191,7 @@
                 <button onclick="copyPhoneNumber()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5">
                     <i class="fa-regular fa-copy"></i> Kopjo Nr.
                 </button>
-                <a id="top-call-btn" href="tel:+355690000000" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5">
+                <a id="top-call-btn" href="tel:+355684466887" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-phone"></i> Thirr
                 </a>
             </div>
@@ -375,6 +390,41 @@
         <p id="toast-message" class="text-xs sm:text-sm font-semibold flex-1"></p>
     </div>
 
+    <!-- SHARE MODAL (PËRHAPJA NË SHQIPËRI) -->
+    <div id="share-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                        <i class="fa-solid fa-share-nodes text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black text-white">Shpërnda "Karotrec"</h3>
+                        <p class="text-xs text-slate-400">Dërgoja shoferëve, grupeve ose miqve</p>
+                    </div>
+                </div>
+                <button onclick="closeShareModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-3 text-xs text-slate-300 leading-relaxed">
+                Ngece në rrugë? Hap aplikacionin <strong class="text-amber-400">Karotrec</strong> (24/7), gjej vendndodhjen me GPS, llogarit çmimin dhe kontakto menjëherë:
+                <span class="block text-sky-400 font-semibold mt-1 break-all">https://renicollaku17-arch.github.io/karotrec-collaku/</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <a href="https://wa.me/?text=Ngece%20n%C3%AB%20rrug%C3%AB%3F%20Hap%20aplikacionin%20Karotrec%20(24%2F7)%2C%20llogarit%20%C3%A7mimin%20n%C3%AB%20hart%C3%AB%20dhe%20telefono%20menj%C3%ABher%C3%AB%3A%20https%3A%2F%2Frenicollaku17-arch.github.io%2Fkarotrec-collaku%2F" target="_blank" rel="noopener"
+                    class="flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs">
+                    <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp
+                </a>
+                <button onclick="copyShareLink()" class="flex items-center justify-center gap-2 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
+                    <i class="fa-regular fa-copy text-sm"></i> Kopjo Tekstin & Linkun
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- PWA IOS / MANUAL INSTALL MODAL -->
     <div id="pwa-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
@@ -432,7 +482,7 @@
             <div id="owner-pin-screen" class="space-y-3 py-2">
                 <p class="text-xs text-slate-300">Vendos kodin PIN të pronarit për të ndryshuar tarifat dhe flotën:</p>
                 <div class="flex gap-2">
-                    <input type="password" id="owner-pin-input" maxlength="6" placeholder="Shkruaj PIN-in" 
+                    <input type="password" id="owner-pin-input" maxlength="10" placeholder="Shkruaj PIN-in" 
                         class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white font-bold tracking-widest focus:outline-none focus:border-amber-500"
                         onkeydown="if(event.key==='Enter') verifyOwnerPin()">
                     <button onclick="verifyOwnerPin()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-3 rounded-xl">
@@ -456,7 +506,7 @@
                         </div>
                         <div>
                             <label class="block text-[11px] text-slate-400 mb-1">Numri i Telefonit & WhatsApp</label>
-                            <input type="text" id="cfg-phone" placeholder="+35569..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-semibold">
+                            <input type="text" id="cfg-phone" placeholder="+35568..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-semibold">
                         </div>
                     </div>
                 </div>
@@ -499,7 +549,7 @@
                         <label class="block text-xs font-bold text-white">Ndrysho PIN-in e Pronarit</label>
                         <span class="text-[10px] text-slate-400">Kodi i sigurisë për këtë panel</span>
                     </div>
-                    <input type="text" id="cfg-new-pin" maxlength="6" class="w-28 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-center text-white font-bold">
+                    <input type="text" id="cfg-new-pin" maxlength="10" class="w-28 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-center text-white font-bold">
                 </div>
 
                 <!-- Save Button -->
@@ -520,6 +570,7 @@
            1. CONFIGURATION & DEFAULT DATA (KAROTREC COLLAKU)
            ========================================================================== */
         const STORAGE_KEY = 'karotrec_app_config_v1';
+        const SHARE_URL = 'https://renicollaku17-arch.github.io/karotrec-collaku/';
 
         const DEFAULT_CONFIG = {
             pin: 'Collak',
@@ -603,7 +654,6 @@
            2. PWA MANIFEST & SERVICE WORKER (INSTALLABLE ON MOBILE)
            ========================================================================== */
         function setupPWA() {
-            // Generate crisp SVG icon as Data URI
             const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
                 <rect width="512" height="512" rx="112" fill="#0f172a"/>
                 <rect x="24" y="24" width="464" height="464" rx="92" fill="#f59e0b"/>
@@ -614,13 +664,11 @@
             </svg>`;
             const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
 
-            // Set Apple Touch Icon
             const appleIcon = document.createElement('link');
             appleIcon.rel = 'apple-touch-icon';
             appleIcon.href = iconUrl;
             document.head.appendChild(appleIcon);
 
-            // Dynamic Web App Manifest
             const manifest = {
                 name: 'Karotrec - Ndihmë Rrugore 24/7',
                 short_name: 'Karotrec',
@@ -641,7 +689,6 @@
             manifestLink.href = URL.createObjectURL(manifestBlob);
             document.head.appendChild(manifestLink);
 
-            // Register lightweight inline Service Worker (works on HTTPS / localhost / GitHub Pages)
             if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
                 const swCode = `
                     const CACHE_NAME = 'karotrec-pwa-v1';
@@ -655,7 +702,6 @@
                 navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
             }
 
-            // Capture Android/Chrome beforeinstallprompt
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredInstallPrompt = e;
@@ -680,12 +726,44 @@
             document.getElementById('pwa-modal').classList.add('hidden');
         }
 
+        async function shareKarotrecApp() {
+            const shareText = `Ngece në rrugë? Hap aplikacionin Karotrec (24/7), llogarit çmimin në hartë dhe telefono menjëherë: ${SHARE_URL}`;
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'Karotrec 24/7 — Ndihmë Rrugore',
+                        text: 'Ngece në rrugë? Gjej vendndodhjen me GPS, shiko çmimin sipas km dhe kontakto menjëherë.',
+                        url: SHARE_URL
+                    });
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+            document.getElementById('share-modal').classList.remove('hidden');
+        }
+
+        function closeShareModal() {
+            document.getElementById('share-modal').classList.add('hidden');
+        }
+
+        function copyShareLink() {
+            const textToCopy = `Ngece në rrugë? Hap aplikacionin Karotrec (24/7), gjej vendndodhjen me GPS, llogarit çmimin dhe kontakto menjëherë: ${SHARE_URL}`;
+            const tempInput = document.createElement('input');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            closeShareModal();
+            showToast('Mesazhi dhe linku u kopjuan për shpërndarje!', 'fa-share-nodes');
+        }
+
         /* ==========================================================================
            3. INTERACTIVE MAP (LEAFLET + OSM + OSRM ROUTING)
            ========================================================================== */
         function initMap() {
-            // Centered on Prrenjas / Elbasan / Tirana corridor in Albania
-            const defaultCenter = [41.0697, 20.5492]; // Prrenjas, Albania
+            const defaultCenter = [41.0697, 20.5492];
             map = L.map('map', {
                 zoomControl: true,
                 attributionControl: true
@@ -696,7 +774,6 @@
                 attribution: '&copy; OpenStreetMap'
             }).addTo(map);
 
-            // Handle Map Clicks to set Pickup (A) or Dropoff (B)
             map.on('click', async function(e) {
                 const { lat, lng } = e.latlng;
                 if (mapClickMode === 'pickup') {
@@ -794,7 +871,6 @@
             showToast(`Destinacioni u vendos: ${name}`, 'fa-location-dot');
         }
 
-        // GPS Geolocation for Stranded Driver
         function locateUserGPS() {
             if (!navigator.geolocation) {
                 showToast('Telefoni juaj nuk e mbështet GPS-in.', 'fa-triangle-exclamation');
@@ -821,7 +897,6 @@
             );
         }
 
-        // Address Search via Nominatim (OpenStreetMap)
         async function searchAddress(type) {
             const inputEl = document.getElementById(type === 'pickup' ? 'pickup-input' : 'dropoff-input');
             const resultsEl = document.getElementById(type === 'pickup' ? 'pickup-results' : 'dropoff-results');
@@ -882,7 +957,6 @@
             return null;
         }
 
-        // Calculate Road Route via OSRM (with Haversine fallback)
         async function fitMapAndCalculateRoute() {
             if (pickupCoords && !dropoffCoords) {
                 map.setView([pickupCoords.lat, pickupCoords.lng], 13);
@@ -894,7 +968,6 @@
             }
             if (!pickupCoords || !dropoffCoords) return;
 
-            // Fit bounds to show both pins
             const bounds = L.latLngBounds([
                 [pickupCoords.lat, pickupCoords.lng],
                 [dropoffCoords.lat, dropoffCoords.lng]
@@ -927,7 +1000,6 @@
                     throw new Error('OSRM fallback');
                 }
             } catch (e) {
-                // Fallback: Haversine * 1.28 road curvature factor
                 const straightKm = haversineKm(pickupCoords.lat, pickupCoords.lng, dropoffCoords.lat, dropoffCoords.lng);
                 currentDistanceKm = straightKm * 1.28;
                 currentDurationMin = Math.round((currentDistanceKm / 55) * 60);
@@ -988,9 +1060,8 @@
                 rawTotal = rawTotal * (1 + (Number(appConfig.nightSurcharge) / 100));
             }
 
-            // Round to nearest 100 Lekë for clean pricing
             currentTotalALL = Math.round(rawTotal / 100) * 100;
-            const approxEur = Math.round(currentTotalALL / (appConfig.eurRate || 98));
+            const approxEur = Math.round(currentTotalALL / (appConfig.eurRate || 89));
 
             document.getElementById('calc-distance').textContent = `${currentDistanceKm.toFixed(1)} km`;
             document.getElementById('calc-duration').textContent = currentDurationMin > 0 ? `~${currentDurationMin} min` : '-- min';
@@ -1018,7 +1089,6 @@
                             ? 'bg-slate-800/95 border-amber-500 shadow-lg shadow-amber-500/10' 
                             : 'bg-slate-900 border-slate-800 hover:border-slate-700'
                         }">
-                        <!-- Top Row: Icon + Status -->
                         <div class="flex items-start justify-between gap-2 mb-2.5">
                             <div class="flex items-center gap-2.5">
                                 <div class="w-11 h-11 rounded-xl ${isSelected ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-amber-400'} flex items-center justify-center shrink-0">
@@ -1041,7 +1111,6 @@
                             </span>
                         </div>
 
-                        <!-- Truck Details -->
                         <p class="text-xs font-semibold text-slate-300">${truck.model}</p>
                         <p class="text-[11px] text-slate-400 mt-1">${truck.specs}</p>
 
@@ -1154,7 +1223,7 @@
                 document.getElementById('owner-settings-form').classList.remove('hidden');
                 populateOwnerForm();
             } else {
-                showToast('PIN i gabuar! Provoni përsëri (PIN fillestar: 1234).', 'fa-lock');
+                showToast('PIN i gabuar! Provoni përsëri (PIN fillestar: Collak).', 'fa-lock');
             }
         }
 
@@ -1268,4 +1337,3 @@
     </script>
 </body>
 </html>
-```
