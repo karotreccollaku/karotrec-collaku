@@ -616,12 +616,11 @@
             eurRate: 89,         // Kursi përafërt 1 EUR = 89 Lekë
             trucks: [
                 {
-                {
                     id: 'truck-2',
                     name: 'Karotrec Platformë Hidraulike për Fuoristrada & Furgona',
                     model: 'Mercedes-Benz Atego',
                     capacity: 'Deri në 5 Ton',
-                    specs: 'Për SUV 4x4, furgona mallrash dhe mjete të rënda'Ideale për vetura të ulëta, makina luksoze & të aksidentuara,
+                    specs: 'Për SUV 4x4, furgona mallrash dhe mjete të rënda',
                     multiplier: 1.15,
                     available: true,
                     badge: 'Fuqi e Lartë'
@@ -640,7 +639,7 @@
         };
 
         let appConfig = loadConfig();
-        let selectedTruckId = appConfig.trucks[0]?.id || 'truck-1';
+        let selectedTruckId = appConfig.trucks[0]?.id || 'truck-2';
 
         // Map & Route State
         let map;
