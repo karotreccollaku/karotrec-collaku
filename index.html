@@ -241,6 +241,7 @@
                             <label class="block text-[10px] font-bold uppercase tracking-wider text-red-400">Ku keni ngecur (Pika A)</label>
                             <input type="text" id="pickup-input" placeholder="Shkruaj qytetin/rrugën ose prek hartën..." 
                                 class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none font-medium truncate"
+                                onfocus="handlePickupFocusAutoGPS()"
                                 onkeydown="if(event.key==='Enter') searchAddress('pickup')">
                         </div>
                         <button onclick="searchAddress('pickup')" title="Kërko adresën" class="p-2 text-slate-300 hover:text-amber-400">
@@ -655,6 +656,13 @@
         let currentTotalALL = appConfig.baseFee;
         let deferredInstallPrompt = null;
 
+        // GPS Watch & Auto-GPS State
+        let gpsWatchId = null;
+        let bestGpsReading = null;
+        let lastGpsAccuracyMeters = null;
+        let autoGpsDoneForPickup = false;
+        let autoGpsCooldownUntil = 0;
+
         function loadConfig() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
@@ -910,29 +918,140 @@
             showToast(`Destinacioni u vendos: ${name}`, 'fa-location-dot');
         }
 
-        function locateUserGPS() {
-            if (!navigator.geolocation) {
-                showToast('Telefoni juaj nuk e mbështet GPS-in.', 'fa-triangle-exclamation');
+        function stopGpsWatch() {
+            if (gpsWatchId !== null && navigator.geolocation) {
+                navigator.geolocation.clearWatch(gpsWatchId);
+                gpsWatchId = null;
+            }
+        }
+
+        function openLocationHelpModal(reasonText) {
+            let modal = document.getElementById('location-help-modal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'location-help-modal';
+                modal.className = 'fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4';
+                modal.innerHTML = `
+                    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-base font-black text-white">Aktivizo Lokacionin (GPS)</h3>
+                            <button onclick="document.getElementById('location-help-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <p id="location-help-reason" class="text-xs text-amber-300 font-semibold"></p>
+                        <div class="space-y-2 text-xs text-slate-300 bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700">
+                            <p><strong class="text-white">Android (Chrome):</strong> Ndiz <em>Location</em> nga shiriti lart → ikona e cilësimeve te adresa → <em>Permissions → Location → Allow</em>.</p>
+                            <p><strong class="text-white">iPhone (Safari):</strong> <em>Settings → Privacy & Security → Location Services</em> ON → <em>Safari Websites → While Using the App</em>.</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="document.getElementById('location-help-modal').classList.add('hidden'); locateUserGPS();" class="py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
+                                Provo Sërish GPS
+                            </button>
+                            <button onclick="document.getElementById('location-help-modal').classList.add('hidden'); setMapClickMode('pickup');" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-700">
+                                Zgjidh Pikën A në Hartë
+                            </button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+            document.getElementById('location-help-reason').textContent = reasonText;
+            modal.classList.remove('hidden');
+        }
+
+        function handlePickupFocusAutoGPS() {
+            setMapClickMode('pickup');
+
+            const now = Date.now();
+            const hasManualText = document.getElementById('pickup-input').value.trim().length > 0;
+            if (pickupCoords || hasManualText || autoGpsDoneForPickup || now < autoGpsCooldownUntil) {
                 return;
             }
+
+            autoGpsCooldownUntil = now + 15000;
+            locateUserGPS();
+        }
+
+        async function locateUserGPS() {
+            if (!navigator.geolocation) {
+                openLocationHelpModal('Ky shfletues nuk e mbështet GPS-in.');
+                return;
+            }
+
+            if (navigator.permissions && navigator.permissions.query) {
+                try {
+                    const perm = await navigator.permissions.query({ name: 'geolocation' });
+                    if (perm.state === 'denied') {
+                        openLocationHelpModal('Leja e lokacionit është e bllokuar për këtë faqe.');
+                        return;
+                    }
+                } catch (_) {}
+            }
+
             const btn = document.getElementById('btn-gps');
             const originalHTML = btn.innerHTML;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Po kërkoj...</span>`;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Po saktësoj GPS...</span>`;
 
-            navigator.geolocation.getCurrentPosition(
+            stopGpsWatch();
+            bestGpsReading = null;
+
+            let finished = false;
+            const finalizeReading = async () => {
+                if (finished) return;
+                finished = true;
+                clearTimeout(hardTimeout);
+                stopGpsWatch();
+                btn.innerHTML = originalHTML;
+
+                if (!bestGpsReading) {
+                    openLocationHelpModal('Nuk u mor dot sinjal GPS. Ndizni Location në telefon.');
+                    return;
+                }
+
+                const { latitude, longitude, accuracy } = bestGpsReading.coords;
+                const accText = Math.round(accuracy);
+                lastGpsAccuracyMeters = accText;
+                autoGpsDoneForPickup = true;
+
+                await setPickupLocation(
+                    latitude,
+                    longitude,
+                    `GPS (±${accText}m) ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
+                    true
+                );
+                map.setView([latitude, longitude], 15);
+                setMapClickMode('dropoff');
+                showToast(`Pika A u fiksua (±${accText}m). Tani zgjidhni destinacionin.`, 'fa-circle-check');
+            };
+
+            const hardTimeout = setTimeout(finalizeReading, 6000);
+
+            gpsWatchId = navigator.geolocation.watchPosition(
                 async (pos) => {
-                    const { latitude, longitude } = pos.coords;
-                    await setPickupLocation(latitude, longitude, `Vendndodhja ime GPS (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`, true);
-                    map.setView([latitude, longitude], 14);
-                    setMapClickMode('dropoff');
-                    btn.innerHTML = originalHTML;
-                    showToast('Vendndodhja juaj u gjet me saktësi! Tani zgjidhni destinacionin.', 'fa-circle-check');
+                    if (!bestGpsReading || pos.coords.accuracy < bestGpsReading.coords.accuracy) {
+                        bestGpsReading = pos;
+                    }
+                    if (pos.coords.accuracy <= 20) {
+                        await finalizeReading();
+                    }
                 },
                 (err) => {
+                    if (finished) return;
+                    finished = true;
+                    clearTimeout(hardTimeout);
+                    stopGpsWatch();
                     btn.innerHTML = originalHTML;
-                    showToast('Nuk u mor dot GPS-i. Aktivizoni "Location" në telefon ose prekni hartën.', 'fa-triangle-exclamation');
+
+                    if (err.code === 1) {
+                        openLocationHelpModal('Refuzuat lejen e lokacionit. Aktivizojeni për të gjetur fiks Pikën A.');
+                    } else if (err.code === 2) {
+                        openLocationHelpModal('Lokacioni (GPS) i telefonit duket i fikur ose pa sinjal.');
+                    } else {
+                        showToast('Kërkesa GPS kaloi kohën. Provoni sërish ose prekni hartën.', 'fa-triangle-exclamation');
+                    }
                 },
-                { enableHighAccuracy: true, timeout: 10000 }
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
             );
         }
 
@@ -1089,6 +1208,12 @@
         }
 
         function resetLocations() {
+            stopGpsWatch();
+            bestGpsReading = null;
+            lastGpsAccuracyMeters = null;
+            autoGpsDoneForPickup = false;
+            autoGpsCooldownUntil = 0;
+
             pickupCoords = null;
             dropoffCoords = null;
             currentDistanceKm = 0;
@@ -1231,6 +1356,7 @@
                 `🏭 *Nisja nga baza:* ${appConfig.baseLocation.label}`,
                 `📍 *Ku kam ngecur (A):* ${pickupText}`,
                 pickupMapLink ? `🗺️ Harta Nisja (A): ${pickupMapLink}` : '',
+                lastGpsAccuracyMeters !== null ? `🎯 *Saktësia GPS:* ±${lastGpsAccuracyMeters}m` : '',
                 `🏁 *Destinacioni (B):* ${dropoffText}`,
                 dropoffMapLink ? `🗺️ Harta Destinacioni (B): ${dropoffMapLink}` : '',
                 `📏 *Distanca totale (Bazë→A→B):* ${currentDistanceKm.toFixed(1)} km`,
